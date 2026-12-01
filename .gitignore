@@ -5,3 +5,8 @@ out/
 next-env.d.ts
 .vscode
 .DS_Store
+
+# Private drafts: stay on this laptop, never pushed (the repo is public).
+content/drafts/*
+!content/drafts/README.md
+public/images/drafts/
