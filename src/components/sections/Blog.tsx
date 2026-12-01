@@ -3,22 +3,13 @@
 import Link from "next/link";
 import { ArrowUpRight, NotebookPen } from "lucide-react";
 import { useLang } from "@/lib/lang";
+import type { BlogPostPreview as BasePreview } from "@/lib/blog";
 
-export type BlogPostPreview = {
-  slug: string;
-  title: string;
-  titleFr: string;
-  excerpt: string;
-  excerptFr: string;
-  tags: string[];
-  date: string;
-  readingTime: string;
-  draft: boolean;
-};
+export type BlogPostPreview = BasePreview & { dateLabel: string; dateLabelFr: string };
 
 export default function Blog({ posts }: { posts: BlogPostPreview[] }) {
   const { lang } = useLang();
-  const published = posts.filter((p) => !p.draft);
+  const published = posts;
 
   if (published.length === 0) return null;
 
@@ -69,10 +60,10 @@ export default function Blog({ posts }: { posts: BlogPostPreview[] }) {
 
               <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                 <p className="text-xs font-mono text-text-muted">
-                  {post.date} · {post.readingTime}
+                  {lang === "fr" ? post.dateLabelFr : post.dateLabel} · {post.readingTime}
                 </p>
                 <Link
-                  href={`/blog/${post.slug}`}
+                  href={`/blog/${post.slug}/`}
                   className="inline-flex items-center gap-1.5 text-sm text-accent hover:text-accent-dim transition-colors"
                 >
                   <NotebookPen size={14} />
@@ -83,6 +74,14 @@ export default function Blog({ posts }: { posts: BlogPostPreview[] }) {
             </article>
           ))}
         </div>
+
+        <Link
+          href="/blog/"
+          className="mt-8 inline-flex items-center gap-1.5 text-sm text-accent hover:text-accent-dim transition-colors"
+        >
+          {lang === "fr" ? "Tous les articles" : "All posts"}
+          <ArrowUpRight size={14} />
+        </Link>
       </div>
     </section>
   );

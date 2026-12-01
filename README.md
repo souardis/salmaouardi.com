@@ -8,10 +8,9 @@ Modern portfolio website built with Next.js (App Router), Tailwind CSS, and a fi
 - React 18 + TypeScript
 - Tailwind CSS
 - Framer Motion
-- Markdown blog pipeline with:
-  - `gray-matter` (frontmatter)
-  - `react-markdown` + `remark-gfm`
-  - `reading-time`
+- Markdown blog rendered at build time (unified: remark-gfm, remark-math/KaTeX,
+  Shiki code highlighting via rehype-pretty-code, heading anchors, figures, callouts),
+  plus per-post Open Graph images, RSS (`/feed.xml`) and a sitemap
 
 ## Local Development
 
@@ -57,10 +56,16 @@ src/
       Blog.tsx
   data/                     # Structured content for projects/experience/etc.
   lib/
-    blog.ts                 # Markdown post loader/parser
+    blog.ts                 # Post loader: drafts vs published, validation
+    markdown.ts             # Markdown → HTML pipeline (build time)
+    site.ts                 # Site URL / name constants
+  app/feed.xml/             # RSS feed
+  app/og/[image]/           # Generated share images (/og/<slug>.png)
 content/
-  blog/                     # Markdown blog posts
-    _TEMPLATE.md
+  blog/                     # Published posts (+ _TEMPLATE.md)
+  drafts/                   # Private drafts (git-ignored)
+scripts/blog.mjs            # new-post / publish-post / unpublish-post / posts
+docs/WRITING.md             # Writing guide + Markdown cheat sheet
 ```
 
 ## Content Editing
@@ -79,38 +84,18 @@ content/
 
 ## Blog Authoring Workflow
 
-Blog posts are Markdown files in `content/blog/`.
+See **[docs/WRITING.md](docs/WRITING.md)** for the full guide and Markdown cheat sheet.
 
-### Create a new post
-
-1. Copy `content/blog/_TEMPLATE.md`.
-2. Save as `content/blog/<your-slug>.md`.
-3. Fill frontmatter:
-
-```yaml
----
-title: "Your Post Title"
-title_fr: "Ton Titre"
-excerpt: "Short summary"
-excerpt_fr: "Résumé court"
-tags: ["Tag1", "Tag2"]
-date: "2026-04-02"
-draft: false
----
+```bash
+npm run new-post -- "Title"        # private draft in content/drafts/ (git-ignored)
+npm run dev                        # drafts are visible locally, with a DRAFT banner
+npm run posts                      # list drafts and published posts
+npm run publish-post -- <slug>     # move to content/blog/, ready to merge
+npm run unpublish-post -- <slug>   # move back to drafts
 ```
 
-4. Write article body in Markdown.
-
-### Draft vs published
-
-A post is treated as draft if:
-
-- `draft: true` in frontmatter, or
-- filename starts with `_` (example: `_my-post.md`)
-
-Published posts appear in the homepage Writing section and are accessible at:
-
-`/blog/<slug>`
+Drafts never appear in the production build (no page, listing, feed, sitemap or page
+source). Published posts live at `/blog/<slug>/`.
 
 ## Deployment
 
